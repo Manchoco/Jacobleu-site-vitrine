@@ -32,15 +32,41 @@ if (!reduced) {
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
 }
-const scrollToEl = (el) => (lenis ? lenis.scrollTo(el, { offset: 0, duration: 1.6 }) : el.scrollIntoView());
+// les images qui se chargent pendant le trajet décalent la cible : on corrige à l'arrivée
+const scrollToEl = (el, tries = 2) => {
+  if (!lenis) { el.scrollIntoView(); return; }
+  lenis.scrollTo(el, { offset: 0, duration: tries === 2 ? 1.6 : 0.6, onComplete: () => {
+    if (tries > 0 && Math.abs(el.getBoundingClientRect().top) > 4) scrollToEl(el, tries - 1);
+  } });
+};
 document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
   const id = a.getAttribute('href');
   if (id.length < 2) return;
   const el = document.querySelector(id);
   if (!el) return;
   e.preventDefault();
+  closeMenu();
   scrollToEl(el);
+  // le focus suit le lien, pour le clavier et les lecteurs d'écran
+  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
 }));
+
+// ---------- Menu (plein écran sous 1080 px) ----------
+const menuBtn = $('#menu-btn');
+const topEl = $('#top');
+function setMenu(open) {
+  topEl.classList.toggle('menu-open', open);
+  menuBtn.setAttribute('aria-expanded', String(open));
+  menuBtn.setAttribute('aria-label', t(open ? 'nav.close' : 'nav.open'));
+  menuBtn.dataset.i18nAria = open ? 'nav.close' : 'nav.open';
+  if (open) { lenis?.stop(); document.documentElement.style.overflow = 'hidden'; $('#top-nav a')?.focus(); }
+  else { lenis?.start(); document.documentElement.style.overflow = ''; }
+}
+function closeMenu() { if (topEl.classList.contains('menu-open')) setMenu(false); }
+menuBtn.addEventListener('click', () => setMenu(!topEl.classList.contains('menu-open')));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && topEl.classList.contains('menu-open')) { setMenu(false); menuBtn.focus(); } });
+matchMedia('(min-width: 1081px)').addEventListener('change', (m) => { if (m.matches) closeMenu(); });
 
 // ---------- Chapitre 3 : étapes des œuvres phares ----------
 const stepsEl = $('#works-steps');
@@ -119,6 +145,7 @@ function setLinks() {
   $('#cta-event').href = waLink(t('events.wa'));
   $('#cta-guest').href = waLink(t('guests.wa'));
   $('#cta-visit').href = waLink(t('visit.wa'));
+  $('#foot-wa').href = waLink(t('visit.wa'));
 }
 setLinks();
 
@@ -371,6 +398,13 @@ function setupScroll() {
   ['#artiste', '#visite'].forEach((sel) => ScrollTrigger.create({
     trigger: sel, start: 'top 60px', end: 'bottom 60px',
     onToggle: (s) => $('#top').classList.toggle('on-light', s.isActive),
+  }));
+
+  // le menu indique la partie du site où l'on se trouve
+  const navLinks = [...document.querySelectorAll('#top-nav a[data-nav]')];
+  navLinks.forEach((a) => ScrollTrigger.create({
+    trigger: '#' + a.dataset.nav, start: 'top 45%', end: 'bottom 45%',
+    onToggle: (st) => { if (st.isActive) navLinks.forEach((x) => (x === a ? x.setAttribute('aria-current', 'location') : x.removeAttribute('aria-current'))); else if (!navLinks.some((x) => x !== a && x.hasAttribute('aria-current'))) a.removeAttribute('aria-current'); },
   }));
 
   // chiffres du manifeste

@@ -54,18 +54,25 @@
   <canvas id="gl" aria-hidden="true"></canvas>
   <canvas id="trail" aria-hidden="true"></canvas>
 
+  <a class="skip-link" href="#atelier" data-i18n="nav.skip">Aller directement aux œuvres</a>
+
   <header class="top on-light" id="top">
     <a href="#geste" class="top-logo" aria-label="Jacobleu Art Gallery — accueil">
       <img src="logo-mark.svg" alt="Jacobleu Art Gallery" width="172" height="40" />
     </a>
-    <nav class="top-nav" aria-label="Navigation principale">
-      <a href="#atelier" data-i18n="nav.works">Œuvres</a>
-      <a href="#series" data-i18n="nav.series">Séries</a>
-      <a href="#artiste" data-i18n="nav.artist">L’artiste</a>
-      <a href="#galerie" data-i18n="nav.gallery">La galerie</a>
-      <a href="#visite" data-i18n="nav.visit">Visite</a>
+    <nav class="top-nav" id="top-nav" data-i18n-aria="nav.aria" aria-label="Navigation principale">
+      <a href="#atelier" data-nav="atelier"><span class="nav-num">01</span><span data-i18n="nav.works">Œuvres phares</span></a>
+      <a href="#series" data-nav="series"><span class="nav-num">02</span><span data-i18n="nav.series">Collection</span></a>
+      <a href="#artiste" data-nav="artiste"><span class="nav-num">03</span><span data-i18n="nav.artist">L’artiste</span></a>
+      <a href="#galerie" data-nav="galerie"><span class="nav-num">04</span><span data-i18n="nav.gallery">La galerie</span></a>
+      <a href="#agenda" data-nav="agenda"><span class="nav-num">05</span><span data-i18n="nav.agenda">Agenda</span></a>
+      <a href="#visite" data-nav="visite" class="nav-cta"><span class="nav-num">06</span><span data-i18n="nav.visit">Visiter</span></a>
     </nav>
     <button class="lang" id="lang" type="button" data-i18n-aria="lang.aria"><span class="lang-fr">FR</span><span class="lang-sep">/</span><span class="lang-en">EN</span></button>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="top-nav" data-i18n-aria="nav.open" aria-label="Ouvrir le menu">
+      <span class="menu-lines" aria-hidden="true"><span></span><span></span></span>
+      <span class="menu-word" data-i18n="nav.menu">Menu</span>
+    </button>
   </header>
 
   <main>
@@ -76,6 +83,10 @@
         <img src="logo-mark.svg" alt="" />
       </div>
       <p class="geste-tag" data-i18n="hero.tag">Galerie d’art contemporain · Abidjan</p>
+      <nav class="geste-quick" data-i18n-aria="hero.quick" aria-label="Accès rapide">
+        <a class="btn btn-blue" href="#series" data-i18n="hero.cta.collection">Voir la collection</a>
+        <a class="btn btn-ghost-dark" href="#visite" data-i18n="hero.cta.visit">Préparer ma visite</a>
+      </nav>
       <div class="geste-scroll">
         <span class="drip" aria-hidden="true"></span>
         <span data-i18n="hero.scroll">Faites défiler pour entrer</span>
@@ -109,6 +120,7 @@
         <p class="kicker" data-i18n="atelier.kicker">Chapitre 3</p>
         <h2 id="atelier-title" data-i18n="atelier.title">L’Atelier de l’invisible</h2>
         <p class="lead" data-i18n="atelier.lead"></p>
+        <a class="skip-chapter" href="#series"><span data-i18n="atelier.skip">Passer à toute la collection</span> <span aria-hidden="true">↓</span></a>
       </header>
       <div id="works-steps"></div>
     </section>
@@ -184,15 +196,6 @@
         <img src="img/case-sacree.webp" alt="Installation « La Case Sacrée » de Jacobleu" loading="lazy" />
       </figure>
 
-      <div class="agenda">
-        <h3 class="brush-sub" data-i18n="agenda.title">Récemment à la galerie</h3>
-        <ul class="events" id="events"></ul>
-        <div class="row-ctas">
-          <a class="btn btn-ghost" href="https://www.instagram.com/jacobleuartgallery/" target="_blank" rel="noopener"><span data-i18n="agenda.more">Tout l’agenda sur Instagram</span> ↗</a>
-          <a class="btn btn-orange" id="cta-event" href="#" target="_blank" rel="noopener" data-i18n="events.cta">Organiser un événement ici</a>
-        </div>
-      </div>
-
       <div class="guests">
         <h3 class="brush-sub" data-i18n="guests.title">Artistes invités</h3>
         <p data-i18n="guests.lead"></p>
@@ -204,31 +207,82 @@
       </div>
     </section>
 
-    <!-- 7 · Votre tableau + visite -->
-    <section id="visite" class="visite" aria-labelledby="visite-title">
+    <!-- 5 · Agenda -->
+    <section id="agenda" class="agenda-sec" aria-labelledby="agenda-title">
       <header class="chapter-head">
-        <p class="kicker" data-i18n="visit.kicker">Chapitre 7</p>
-        <h2 id="visite-title" data-i18n="visit.title">Votre visite est devenue un tableau</h2>
-        <p class="lead" data-i18n="visit.lead"></p>
+        <p class="kicker" data-i18n="agenda.kicker">05 · Agenda</p>
+        <h2 id="agenda-title" data-i18n="agenda.title">Récemment à la galerie</h2>
+        <p class="lead" data-i18n="agenda.lead"></p>
       </header>
-      <div class="tableau">
-        <canvas id="tableau" width="1600" height="1000" aria-label="Votre tableau généré à partir de votre visite"></canvas>
-        <div class="tableau-actions">
-          <button class="btn btn-blue" id="dl-tableau" type="button" data-i18n="visit.download">Télécharger mon tableau</button>
-          <button class="btn btn-ghost-dark" id="share-tableau" type="button" data-i18n="visit.share" hidden>Partager</button>
+      <div class="agenda">
+        <ul class="events" id="events"></ul>
+        <div class="row-ctas">
+          <a class="btn btn-ghost" href="https://www.instagram.com/jacobleuartgallery/" target="_blank" rel="noopener"><span data-i18n="agenda.more">Tout l’agenda sur Instagram</span> ↗</a>
+          <a class="btn btn-orange" id="cta-event" href="#" target="_blank" rel="noopener" data-i18n="events.cta">Organiser un événement ici</a>
         </div>
       </div>
+
+    </section>
+
+    <!-- 6 · Visiter -->
+    <section id="visite" class="visite" aria-labelledby="visite-title">
+      <header class="chapter-head">
+        <p class="kicker" data-i18n="visit.kicker">06 · Visiter</p>
+        <h2 id="visite-title" class="brush-title" data-i18n="visit.come">Venez voir en vrai</h2>
+        <p class="lead" data-i18n="visit.lead2"></p>
+      </header>
       <div class="contact">
-        <h3 class="brush-title" data-i18n="visit.come">Venez voir en vrai</h3>
-        <address>
-          <p data-i18n="visit.address"></p>
-          <p data-i18n="visit.hours"></p>
-          <p><a href="tel:+2250798286450">+225 07 98 28 64 50</a> · <a href="mailto:jacobleu@jacobleu.art">jacobleu@jacobleu.art</a></p>
-        </address>
+        <dl class="infos">
+          <div><dt data-i18n="info.address">Adresse</dt><dd data-i18n="visit.address"></dd></div>
+          <div><dt data-i18n="info.hours">Horaires</dt><dd data-i18n="visit.hours"></dd></div>
+          <div><dt data-i18n="info.contact">Contact</dt><dd><a href="tel:+2250798286450">+225 07 98 28 64 50</a><br /><a href="mailto:jacobleu@jacobleu.art">jacobleu@jacobleu.art</a></dd></div>
+        </dl>
         <div class="row-ctas">
           <a class="btn btn-blue" id="cta-visit" href="#" target="_blank" rel="noopener" data-i18n="visit.write">Écrire sur WhatsApp</a>
           <a class="btn btn-ghost-dark" href="https://www.google.com/maps/search/?api=1&query=Jacobleu+Art+Gallery+Abidjan+2+Plateaux" target="_blank" rel="noopener"><span data-i18n="visit.route">Itinéraire</span> ↗</a>
         </div>
+      </div>
+      <div class="souvenir">
+        <p class="kicker" data-i18n="visit.souvenir">Souvenir de votre visite en ligne</p>
+        <h3 class="souvenir-title" data-i18n="visit.title">Votre visite est devenue un tableau</h3>
+        <p class="lead" data-i18n="visit.lead"></p>
+        <div class="tableau">
+          <canvas id="tableau" width="1600" height="1000" aria-label="Votre tableau généré à partir de votre visite"></canvas>
+          <div class="tableau-actions">
+            <button class="btn btn-blue" id="dl-tableau" type="button" data-i18n="visit.download">Télécharger mon tableau</button>
+            <button class="btn btn-ghost-dark" id="share-tableau" type="button" data-i18n="visit.share" hidden>Partager</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <img class="foot-logo" src="logo.svg" alt="Jacobleu Art Gallery — Exposition, Événementiel, Coworking" loading="lazy" />
+    <div class="foot-cols">
+      <nav data-i18n-aria="footer.sitemap" aria-label="Plan du site">
+        <h2 data-i18n="footer.sitemap">Plan du site</h2>
+        <ul>
+          <li><a href="#atelier" data-i18n="nav.works">Œuvres phares</a></li>
+          <li><a href="#series" data-i18n="nav.series">Collection</a></li>
+          <li><a href="#artiste" data-i18n="nav.artist">L’artiste</a></li>
+          <li><a href="#galerie" data-i18n="nav.gallery">La galerie</a></li>
+          <li><a href="#agenda" data-i18n="nav.agenda">Agenda</a></li>
+          <li><a href="#visite" data-i18n="nav.visit">Visiter</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2 data-i18n="footer.info">Infos pratiques</h2>
+        <p data-i18n="visit.address"></p>
+        <p data-i18n="visit.hours"></p>
+      </div>
+      <div>
+        <h2 data-i18n="info.contact">Contact</h2>
+        <p><a id="foot-wa" href="#" target="_blank" rel="noopener">WhatsApp +225 07 98 28 64 50</a></p>
+        <p><a href="mailto:jacobleu@jacobleu.art">jacobleu@jacobleu.art</a></p>
+      </div>
+      <div>
+        <h2 data-i18n="footer.follow">Suivre la galerie</h2>
         <ul class="socials">
           <li><a href="https://www.instagram.com/jacobleuartgallery/" target="_blank" rel="noopener">Instagram</a></li>
           <li><a href="https://www.facebook.com/lebasquiart/" target="_blank" rel="noopener">Facebook</a></li>
@@ -236,12 +290,8 @@
           <li><a href="https://jacobleu.net" target="_blank" rel="noopener">jacobleu.net</a></li>
         </ul>
       </div>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <img class="foot-logo" src="logo.svg" alt="Jacobleu Art Gallery — Exposition, Événementiel, Coworking" loading="lazy" />
-    <p><span>© 2026 Jacobleu Art Gallery</span> · <span data-i18n="footer.rights"></span></p>
+    </div>
+    <p class="foot-base"><span>© 2026 Jacobleu Art Gallery</span> · <span data-i18n="footer.rights"></span> · <a href="#geste" data-i18n="footer.top">Revenir en haut</a></p>
   </footer>
 
   <a class="wa-float" id="wa-float" href="#" target="_blank" rel="noopener" data-i18n-aria="float.aria">
