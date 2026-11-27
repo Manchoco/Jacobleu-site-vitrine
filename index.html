@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Jacobleu Art Gallery — Galerie d'art contemporain à Abidjan</title>
+  <meta name="description" content="Jacobleu Art Gallery, galerie d'art contemporain à Abidjan (2 Plateaux) fondée par l'artiste Jacobleu : expositions, événements, coworking. Découvrez les œuvres de Jacobleu, qui se peignent sous vos yeux." />
+  <meta name="theme-color" content="#0A0F2C" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Jacobleu Art Gallery" />
+  <meta property="og:description" content="Galerie d'art contemporain à Abidjan · Exposition · Événementiel · Coworking" />
+  <meta property="og:image" content="/og.jpg" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=Nanum+Brush+Script&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ArtGallery",
+    "name": "Jacobleu Art Gallery",
+    "founder": { "@type": "Person", "name": "Jacobleu (Jacob BLEU)" },
+    "address": { "@type": "PostalAddress", "streetAddress": "Boulevard Latrille, carrefour Las Palmas, 2 Plateaux", "addressLocality": "Abidjan", "addressCountry": "CI" },
+    "telephone": "+2250798286450",
+    "email": "jacobleu@jacobleu.art",
+    "openingHours": "Tu-Sa 09:30-19:30",
+    "sameAs": ["https://www.instagram.com/jacobleuartgallery/", "https://www.facebook.com/lebasquiart/", "https://jacobleu.net"]
+  }
+  </script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#atelier">Aller aux œuvres</a>
+
+  <!-- 0 · Préparation de la palette -->
+  <div id="loader" aria-hidden="true">
+    <svg class="loader-palette" viewBox="0 0 200 160" aria-hidden="true">
+      <path class="loader-wood" d="M100 8C46 8 8 40 8 82c0 40 34 70 80 70 22 0 22-20 10-30-10-9-4-22 10-22 30 0 84-6 84-42C192 26 152 8 100 8Z" />
+      <circle cx="72" cy="118" r="12" class="loader-hole" />
+      <circle class="drop" cx="58" cy="52" r="0" fill="#044AAB" />
+      <circle class="drop" cx="98" cy="36" r="0" fill="#E57F25" />
+      <circle class="drop" cx="140" cy="48" r="0" fill="#08989F" />
+      <circle class="drop" cx="160" cy="80" r="0" fill="#E13829" />
+      <circle class="drop" cx="40" cy="86" r="0" fill="#111114" />
+    </svg>
+    <p class="loader-count"><span id="loader-num">0</span></p>
+    <p class="loader-label" data-i18n="loader.label">Préparation de la palette</p>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="trail" aria-hidden="true"></canvas>
+
+  <header class="top on-light" id="top">
+    <a href="#geste" class="top-logo" aria-label="Jacobleu Art Gallery — accueil">
+      <img src="/logo-mark.svg" alt="Jacobleu Art Gallery" width="172" height="40" />
+    </a>
+    <nav class="top-nav" aria-label="Navigation principale">
+      <a href="#atelier" data-i18n="nav.works">Œuvres</a>
+      <a href="#series" data-i18n="nav.series">Séries</a>
+      <a href="#artiste" data-i18n="nav.artist">L’artiste</a>
+      <a href="#galerie" data-i18n="nav.gallery">La galerie</a>
+      <a href="#visite" data-i18n="nav.visit">Visite</a>
+    </nav>
+    <button class="lang" id="lang" type="button" data-i18n-aria="lang.aria"><span class="lang-fr">FR</span><span class="lang-sep">/</span><span class="lang-en">EN</span></button>
+  </header>
+
+  <main>
+    <!-- 1 · Le Geste -->
+    <section id="geste" class="geste">
+      <h1 class="sr-only">Jacobleu Art Gallery</h1>
+      <div class="geste-fallback" aria-hidden="true">
+        <img src="/logo-mark.svg" alt="" />
+      </div>
+      <p class="geste-tag" data-i18n="hero.tag">Galerie d’art contemporain · Abidjan</p>
+      <div class="geste-scroll">
+        <span class="drip" aria-hidden="true"></span>
+        <span data-i18n="hero.scroll">Faites défiler pour entrer</span>
+      </div>
+    </section>
+
+    <!-- 2 · Plongée dans le bleu -->
+    <section id="plongee" class="plongee">
+      <div class="plongee-sticky">
+        <p class="kicker" data-i18n="dive.kicker">Le rituel</p>
+        <blockquote class="plongee-quote">
+          <p class="painted-words" data-i18n="dive.quote"></p>
+          <footer data-i18n="dive.sign">— Jacobleu</footer>
+        </blockquote>
+      </div>
+    </section>
+
+    <section class="manifeste" aria-labelledby="manifeste-title">
+      <h2 id="manifeste-title" class="brush-title" data-i18n="dive.title">Quand l’esprit devient corps</h2>
+      <ul class="stats">
+        <li><span class="stat-num" data-count="30" data-suffix="+">0</span><span data-i18n="stat.years">ans de carrière</span></li>
+        <li><span class="stat-num" data-count="15">0</span><span data-i18n="stat.countries">pays d’exposition</span></li>
+        <li><span class="stat-num" data-count="400" data-suffix="+">0</span><span data-i18n="stat.jcd">affichages urbains JCDecaux</span></li>
+        <li><span class="stat-num" data-count="4">0</span><span data-i18n="stat.rooms">salles d’exposition</span></li>
+      </ul>
+    </section>
+
+    <!-- 3 · L'Atelier de l'invisible -->
+    <section id="atelier" class="atelier" aria-labelledby="atelier-title">
+      <header class="chapter-head">
+        <p class="kicker" data-i18n="atelier.kicker">Chapitre 3</p>
+        <h2 id="atelier-title" data-i18n="atelier.title">L’Atelier de l’invisible</h2>
+        <p class="lead" data-i18n="atelier.lead"></p>
+      </header>
+      <div id="works-steps"></div>
+    </section>
+
+    <!-- 4 · La palette des séries -->
+    <section id="series" class="series" aria-labelledby="series-title">
+      <header class="chapter-head">
+        <p class="kicker" data-i18n="series.kicker">Chapitre 4</p>
+        <h2 id="series-title" data-i18n="series.title">La palette des séries</h2>
+        <p class="lead" data-i18n="series.lead"></p>
+      </header>
+      <div class="palette-wrap">
+        <svg class="palette" id="palette" viewBox="0 0 600 440" role="group" aria-label="Séries"></svg>
+        <p class="palette-label" id="palette-label" aria-live="polite"></p>
+      </div>
+      <div class="filters" role="group" aria-label="Formats">
+        <button type="button" class="chip is-on" data-size="all" data-i18n="filter.all">Tous formats</button>
+        <button type="button" class="chip" data-size="s" data-i18n="filter.small">Petits</button>
+        <button type="button" class="chip" data-size="m" data-i18n="filter.medium">Moyens</button>
+        <button type="button" class="chip" data-size="l" data-i18n="filter.large">Grands</button>
+      </div>
+      <ul class="grid" id="grid"></ul>
+    </section>
+
+    <!-- 5 · L'artiste -->
+    <section id="artiste" class="artiste" aria-labelledby="artiste-title">
+      <div class="artiste-inner">
+        <header class="chapter-head">
+          <p class="kicker" data-i18n="artist.kicker">Chapitre 5</p>
+          <h2 id="artiste-title" class="brush-title" data-i18n="artist.title">Pas si bleu que ça</h2>
+        </header>
+        <div class="artiste-cols">
+          <figure class="artiste-portrait">
+            <img src="/img/artiste-galerie.webp" alt="Jacobleu dans sa galerie, à Abidjan" loading="lazy" width="1600" height="1067" />
+          </figure>
+          <div class="artiste-text">
+            <p data-i18n="artist.p1"></p>
+            <p data-i18n="artist.p2"></p>
+            <p data-i18n="artist.p3"></p>
+            <p class="honors" data-i18n="artist.honors"></p>
+            <a class="link" href="https://jacobleu.net" target="_blank" rel="noopener"><span data-i18n="artist.site">Le site de l’artiste</span> ↗</a>
+          </div>
+        </div>
+        <h3 class="route-title" data-i18n="artist.route">Trente ans de route, quinze pays</h3>
+        <div class="route" id="route"></div>
+        <div class="artiste-photos">
+          <figure><img src="/img/osaka.webp" alt="Jacobleu en performance de peinture live à Osaka (Japon)" loading="lazy" /><figcaption>Osaka · RIANA</figcaption></figure>
+          <figure><img src="/img/jcdecaux.webp" alt="Œuvre de Jacobleu sur un mobilier urbain JCDecaux" loading="lazy" /><figcaption>JCDecaux · 2024–2025</figcaption></figure>
+          <figure><img src="/img/riana.webp" alt="Conférence RIANA, 7e édition, à Abidjan" loading="lazy" /><figcaption>RIANA · 7e édition</figcaption></figure>
+        </div>
+        <blockquote class="grey-quote" id="grey-quote">
+          <p data-i18n="artist.quote"></p>
+          <footer data-i18n="artist.quoteBy"></footer>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 6 · La galerie -->
+    <section id="galerie" class="galerie" aria-labelledby="galerie-title">
+      <header class="chapter-head">
+        <p class="kicker" data-i18n="gallery.kicker">Chapitre 6</p>
+        <h2 id="galerie-title" data-i18n="gallery.title">Un lieu ouvert</h2>
+        <p class="lead" data-i18n="gallery.lead"></p>
+      </header>
+      <ol class="spaces">
+        <li><span class="space-num">4</span><h3 data-i18n="space.rooms"></h3><p data-i18n="space.rooms.t"></p></li>
+        <li><span class="space-num">1</span><h3 data-i18n="space.stage"></h3><p data-i18n="space.stage.t"></p></li>
+        <li><span class="space-num">1</span><h3 data-i18n="space.shop"></h3><p data-i18n="space.shop.t"></p></li>
+        <li><span class="space-num">1</span><h3 data-i18n="space.cowork"></h3><p data-i18n="space.cowork.t"></p></li>
+        <li><span class="space-num">1</span><h3 data-i18n="space.cafe"></h3><p data-i18n="space.cafe.t"></p></li>
+      </ol>
+      <figure class="galerie-photo">
+        <img src="/img/case-sacree.webp" alt="Installation « La Case Sacrée » de Jacobleu" loading="lazy" />
+      </figure>
+
+      <div class="agenda">
+        <h3 class="brush-sub" data-i18n="agenda.title">Récemment à la galerie</h3>
+        <ul class="events" id="events"></ul>
+        <div class="row-ctas">
+          <a class="btn btn-ghost" href="https://www.instagram.com/jacobleuartgallery/" target="_blank" rel="noopener"><span data-i18n="agenda.more">Tout l’agenda sur Instagram</span> ↗</a>
+          <a class="btn btn-orange" id="cta-event" href="#" target="_blank" rel="noopener" data-i18n="events.cta">Organiser un événement ici</a>
+        </div>
+      </div>
+
+      <div class="guests">
+        <h3 class="brush-sub" data-i18n="guests.title">Artistes invités</h3>
+        <p data-i18n="guests.lead"></p>
+        <div class="formulas">
+          <div><h4 data-i18n="guests.f1"></h4><p data-i18n="guests.f1.t"></p></div>
+          <div><h4 data-i18n="guests.f2"></h4><p data-i18n="guests.f2.t"></p></div>
+        </div>
+        <a class="btn btn-blue" id="cta-guest" href="#" target="_blank" rel="noopener" data-i18n="guests.cta">Proposer un projet</a>
+      </div>
+    </section>
+
+    <!-- 7 · Votre tableau + visite -->
+    <section id="visite" class="visite" aria-labelledby="visite-title">
+      <header class="chapter-head">
+        <p class="kicker" data-i18n="visit.kicker">Chapitre 7</p>
+        <h2 id="visite-title" data-i18n="visit.title">Votre visite est devenue un tableau</h2>
+        <p class="lead" data-i18n="visit.lead"></p>
+      </header>
+      <div class="tableau">
+        <canvas id="tableau" width="1600" height="1000" aria-label="Votre tableau généré à partir de votre visite"></canvas>
+        <div class="tableau-actions">
+          <button class="btn btn-blue" id="dl-tableau" type="button" data-i18n="visit.download">Télécharger mon tableau</button>
+          <button class="btn btn-ghost-dark" id="share-tableau" type="button" data-i18n="visit.share" hidden>Partager</button>
+        </div>
+      </div>
+      <div class="contact">
+        <h3 class="brush-title" data-i18n="visit.come">Venez voir en vrai</h3>
+        <address>
+          <p data-i18n="visit.address"></p>
+          <p data-i18n="visit.hours"></p>
+          <p><a href="tel:+2250798286450">+225 07 98 28 64 50</a> · <a href="mailto:jacobleu@jacobleu.art">jacobleu@jacobleu.art</a></p>
+        </address>
+        <div class="row-ctas">
+          <a class="btn btn-blue" id="cta-visit" href="#" target="_blank" rel="noopener" data-i18n="visit.write">Écrire sur WhatsApp</a>
+          <a class="btn btn-ghost-dark" href="https://www.google.com/maps/search/?api=1&query=Jacobleu+Art+Gallery+Abidjan+2+Plateaux" target="_blank" rel="noopener"><span data-i18n="visit.route">Itinéraire</span> ↗</a>
+        </div>
+        <ul class="socials">
+          <li><a href="https://www.instagram.com/jacobleuartgallery/" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.facebook.com/lebasquiart/" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.youtube.com/@jacobleuartgallery" target="_blank" rel="noopener">YouTube</a></li>
+          <li><a href="https://jacobleu.net" target="_blank" rel="noopener">jacobleu.net</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <img class="foot-logo" src="/logo.svg" alt="Jacobleu Art Gallery — Exposition, Événementiel, Coworking" loading="lazy" />
+    <p><span>© 2026 Jacobleu Art Gallery</span> · <span data-i18n="footer.rights"></span></p>
+  </footer>
+
+  <a class="wa-float" id="wa-float" href="#" target="_blank" rel="noopener" data-i18n-aria="float.aria">
+    <svg viewBox="0 0 40 52" aria-hidden="true"><path d="M20 2C20 2 4 22 4 33a16 16 0 0 0 32 0C36 22 20 2 20 2Z" /></svg>
+    <svg class="wa-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a8.7 8.7 0 0 0-7.5 13.1L3.3 20.8l4.6-1.2A8.7 8.7 0 1 0 12 3.2Zm0 15.9c-1.3 0-2.6-.4-3.7-1l-.3-.2-2.7.7.7-2.6-.2-.3a7.2 7.2 0 1 1 6.2 3.4Zm4-5.4c-.2-.1-1.3-.6-1.5-.7s-.3-.1-.5.1l-.7.9c-.1.1-.3.2-.5 0a5.900 5.9 0 0 1-2.9-2.6c-.2-.4.2-.4.6-1.2.1-.1 0-.3 0-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.4a.8.8 0 0 0-.6.3 2.4 2.4 0 0 0-.7 1.8 4.2 4.2 0 0 0 .9 2.2 9.5 9.5 0 0 0 3.7 3.2c1.4.6 1.900.6 2.6.5.4-.1 1.3-.5 1.5-1.1.2-.5.2-1 .1-1.1l-.4-.3Z" fill="#fff"/></svg>
+  </a>
+
+  <dialog class="modal" id="modal" aria-labelledby="modal-title">
+    <button class="modal-close" type="button" id="modal-close" data-i18n-aria="modal.close">×</button>
+    <div class="modal-body">
+      <img id="modal-img" alt="" />
+      <div class="modal-info">
+        <p class="kicker" id="modal-series"></p>
+        <h3 id="modal-title"></h3>
+        <p id="modal-meta"></p>
+        <p class="price" id="modal-price"></p>
+        <a class="btn btn-blue" id="modal-wa" href="#" target="_blank" rel="noopener" data-i18n="work.acquire">Acquérir via WhatsApp</a>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
