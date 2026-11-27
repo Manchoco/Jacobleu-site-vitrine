@@ -4,7 +4,7 @@ import { StainPainter } from './paint.js';
 import { createBrush, orientBrush } from './brush.js';
 import { BASIC_VERT, SCREEN_VERT, TOILE_FRAG, PAINT_FRAG, SHADOW_FRAG, VEIL_FRAG, SPOT_FRAG, ART_FRAG } from './shaders.js';
 
-const PAINT = '#0B3EA8';
+const PAINT = '#0A3596';
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -69,7 +69,7 @@ export class Stage {
     this.toile.add(this.shadow);
 
     this.brush = createBrush(this.PH * 0.56, PAINT);
-    orientBrush(this.brush, new THREE.Vector3(0.8, 0.28, 0.53));
+    orientBrush(this.brush, new THREE.Vector3(0.62, 0.38, 0.69));
     this.toile.add(this.brush);
 
     s.add(new THREE.HemisphereLight('#fff7ea', '#3a3550', 1.4));
@@ -79,7 +79,7 @@ export class Stage {
 
     this.veilMat = new THREE.ShaderMaterial({
       vertexShader: SCREEN_VERT, fragmentShader: VEIL_FRAG, transparent: true, depthTest: false, depthWrite: false,
-      uniforms: { uColor: { value: new THREE.Color(PAINT) }, uOpacity: { value: 0 } },
+      uniforms: { uColor: { value: new THREE.Color('#0B3EA8') }, uOpacity: { value: 0 } },
     });
     const veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.veilMat);
     veil.frustumCulled = false; veil.renderOrder = 10;
@@ -145,8 +145,9 @@ export class Stage {
     const distW = (this.PW / (aspect < 0.8 ? 1.04 : 0.9)) / (2 * Math.tan(vFov / 2) * aspect);
     const d0 = Math.max(distH, distW);
     // plongée : vers une zone bleue sous le logo, à gauche
-    const hs = this.painter.head(0.2);
-    const target = this.canvasToLocal(hs.x, hs.y + 30);
+    const hs = this.painter.head(0.14);
+    // sous le logo, dans la partie basse de la tache : la plongée ne traverse pas les lettres
+    const target = this.canvasToLocal(hs.x, hs.y + this.painter.H * 0.17);
     const k = easeInOut(clamp01(this.dive / 0.82));
     const tx = target.x * k; const ty = target.y * k + 0.12 * (1 - k);
     this.toile.rotation.x = -0.1 * (1 - k);
@@ -165,7 +166,7 @@ export class Stage {
       vertexShader: SCREEN_VERT, fragmentShader: SPOT_FRAG, depthTest: false, depthWrite: false,
       uniforms: {
         uColor: { value: new THREE.Color('#0A0F2C') }, uCenter: { value: new THREE.Vector2(0.5, 0.56) },
-        uAspect: { value: new THREE.Vector2(1, 1) }, uPower: { value: 0 },
+        uAspect: { value: new THREE.Vector2(1, 1) }, uPower: { value: 0 }, uShift: { value: 0 },
       },
     });
     const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.spotMat);
@@ -178,10 +179,36 @@ export class Stage {
         uTex: { value: null }, uTexel: { value: new THREE.Vector2(1 / 1024, 1 / 1024) }, uAspectN: { value: new THREE.Vector2(1, 1) },
         uP1: { value: 0 }, uP2: { value: 0 }, uP3: { value: 0 }, uAlpha: { value: 0 }, uSeed: { value: 1 },
         uToile: { value: new THREE.Color('#EEE6D8') }, uWash: { value: new THREE.Color('#2F55C4') },
+        uMouse: { value: new THREE.Vector2(-1, -1) }, uLens: { value: 0 },
       },
     });
     this.artMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.artMat);
     s.add(this.artMesh);
+    this.raycaster = new THREE.Raycaster();
+    this.pointer = null; // coordonnées normalisées de la souris, ou null
+    this.lens = 0; this.lensTarget = 0;
+  }
+
+  setPointer(x, y) {
+    this.pointer = x === null ? null : new THREE.Vector2(x, y);
+    if (this.mode === 'atelier') this.needsRender = true;
+  }
+
+  // la loupe « esquisse » suit la souris quand l'œuvre est entièrement peinte
+  updateLens() {
+    const { index, p } = this.art;
+    const painted = index >= 0 && p > 0.62 && p < 0.9;
+    let target = 0;
+    if (painted && this.pointer && !this.reduced) {
+      this.artMesh.updateMatrixWorld();
+      this.raycaster.setFromCamera(this.pointer, this.camera);
+      const hit = this.raycaster.intersectObject(this.artMesh)[0];
+      if (hit?.uv) { this.artMat.uniforms.uMouse.value.lerp(hit.uv, this.lens < 0.02 ? 1 : 0.35); target = 1; }
+    }
+    this.lens += (target - this.lens) * 0.14;
+    if (Math.abs(target - this.lens) < 0.002) this.lens = target;
+    this.artMat.uniforms.uLens.value = this.lens;
+    return Math.abs(target - this.lens) > 0;
   }
 
   setArtTextures(list) { this.arts = list; }
@@ -199,6 +226,7 @@ export class Stage {
     const visH = 2 * 5 * Math.tan(THREE.MathUtils.degToRad(17.5));
     const visW = visH * (this.w / this.h);
     this.spotMat.uniforms.uAspect.value.set(this.w / this.h, 1);
+    this.spotMat.uniforms.uShift.value = Math.max(0, index) + p;
     if (!a) { this.artMat.uniforms.uAlpha.value = 0; this.spotMat.uniforms.uPower.value = 0.25; return; }
 
     const appear = smooth(0.0, 0.08, p); const leave = smooth(0.9, 1.0, p);
@@ -243,14 +271,17 @@ export class Stage {
 
   tick(dt) {
     if (this.mode === 'intro') {
+      // scène légère : on la redessine à chaque image tant qu'elle est visible (évite une image périmée)
       this.updateIntro(dt);
-      if (!this.needsRender) return;
       this.placeIntroCamera();
       this.renderer.render(this.intro, this.camera);
     } else if (this.mode === 'atelier') {
       if (!this.needsRender) return;
       this.updateAtelier();
+      const moving = this.updateLens();
       this.renderer.render(this.atelier, this.camera);
+      this.needsRender = moving;
+      return;
     }
     this.needsRender = false;
   }

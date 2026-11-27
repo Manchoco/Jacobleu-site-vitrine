@@ -61,7 +61,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- Toiles WebGL et trace du curseur ---------- */
 #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; display: block; }
-#trail { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 60; pointer-events: none; mix-blend-mode: multiply; }
+#trail { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 60; pointer-events: none; }
 main, .foot { position: relative; z-index: 1; }
 
 /* ---------- En-tête ---------- */
@@ -322,4 +322,53 @@ em { font-style: italic; font-family: var(--f-serif); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .painted-words .w { opacity: 1; filter: none; }
+}
+
+/* ================= Couche « œuvre d'art » ================= */
+
+/* grain de papier sur tout le site */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: .1; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* bords de sections peints au pinceau */
+.manifeste::before, .series::before, .artiste::before, .galerie::before, .visite::before, .foot::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -58px; height: 60px; background: inherit; pointer-events: none;
+  -webkit-mask: url('./art/edge-1.svg') center / 100% 100% no-repeat; mask: url('./art/edge-1.svg') center / 100% 100% no-repeat;
+}
+.artiste::before, .foot::before { -webkit-mask-image: url('./art/edge-2.svg'); mask-image: url('./art/edge-2.svg'); }
+.galerie::before { -webkit-mask-image: url('./art/edge-3.svg'); mask-image: url('./art/edge-3.svg'); }
+.artiste { overflow: visible; overflow-x: clip; }
+.foot { position: relative; }
+
+/* titres qui se condensent comme de l'encre */
+.ink-title .wd { display: inline-block; white-space: nowrap; }
+.ink-title .ch { display: inline-block; }
+
+/* vignettes : esquisse, puis la couleur arrive après le coup de pinceau */
+.card-img img { filter: grayscale(1) contrast(1.45) brightness(1.06); transition: transform 600ms var(--ease-out), filter 1400ms var(--ease-out) 650ms; }
+.card.paint .card-img img { filter: none; }
+
+/* annotations dessinées à la main */
+mark.rn { background: none; color: inherit; }
+
+/* indice « esquisse sous la peinture » */
+.hover-hint { margin: 10px 0 0; font-size: 12px; letter-spacing: .06em; opacity: .65; }
+.hover-hint::before { content: '◌ '; }
+@media (hover: none), (pointer: coarse) { .hover-hint { display: none; } }
+
+/* curseur pinceau (ordinateur) */
+@media (hover: hover) and (pointer: fine) {
+  body.has-brush { cursor: url('./art/cursor-brush.png') 3 69, auto; }
+  body.has-brush a, body.has-brush button, body.has-brush [role='button'] { cursor: url('./art/cursor-brush.png') 3 69, pointer; }
+}
+
+/* préchargement : le pinceau trace un trait */
+.loader-stroke { width: min(340px, 78vw); height: auto; overflow: visible; }
+.loader-stage { position: relative; }
+.loader-brush { position: absolute; left: 0; top: 0; width: 80px; height: auto; pointer-events: none; transform-origin: 6% 94%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card-img img { filter: none; }
 }

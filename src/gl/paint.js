@@ -64,7 +64,7 @@ export class FlatBrush {
 // La tache d'ouverture : un grand coup de pinceau horizontal, ondulé, puis des coulures,
 // puis le logo « en réserve » (on retire la peinture à l'endroit des lettres).
 export class StainPainter {
-  constructor({ width = 2048, height = 1024, color = '#0B3EA8', logo }) {
+  constructor({ width = 2048, height = 1024, color = '#0A3596', logo }) {
     this.W = width; this.H = height;
     this.paint = document.createElement('canvas');
     this.paint.width = width; this.paint.height = height;
@@ -74,7 +74,7 @@ export class StainPainter {
     this.octx = this.out.getContext('2d');
     this.logo = logo;
     this.brush = new FlatBrush({ width: height * 0.56, color, bristles: 160, seed: 11, dryness: 0.85 });
-    this.sheen = new FlatBrush({ width: height * 0.5, color: '#3D74E8', bristles: 26, seed: 5, dryness: 1.3 });
+    this.sheen = new FlatBrush({ width: height * 0.5, color: '#2457C8', bristles: 26, seed: 5, dryness: 1.3 });
     this.color = color;
     this.s = 0; this.last = null;
     this.drips = [0.22, 0.41, 0.6, 0.74].map((s, i) => ({ s, len: 0.07 + ((i * 37) % 10) / 80, w: 13 + (i % 3) * 6 }));
@@ -91,7 +91,12 @@ export class StainPainter {
     };
   }
 
-  pressure(s) { return 0.82 + 0.18 * Math.sin(Math.min(1, s * 1.2) * Math.PI * 0.9); }
+  // pinceau rond : la pointe attaque fine, le ventre s'écrase, la fin s'effile
+  pressure(s) {
+    const attack = 0.32 + 0.68 * Math.min(1, s / 0.22) ** 0.7;
+    const release = 1 - 0.5 * Math.max(0, (s - 0.8) / 0.2) ** 1.4;
+    return attack * release;
+  }
 
   setStroke(s) {
     s = clamp(s, 0, 1);

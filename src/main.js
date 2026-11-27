@@ -11,6 +11,7 @@ import { price, tech, dimsCm, esc } from './ui/format.js';
 import { initSeries, initModal } from './ui/series.js';
 import { recordStroke, paintTableau, initTableauActions } from './ui/tableau.js';
 import { initTrail } from './ui/trail.js';
+import { annotate } from 'rough-notation';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -68,6 +69,7 @@ function renderSteps() {
           ${w.desc ? `<p class="desc">${esc(w.desc)}</p>` : ''}
           <p class="price">${price(w)}</p>
           <a class="btn btn-blue" href="${waLink(t('work.wa', { title: w.title, dims: w.dims }))}" target="_blank" rel="noopener">${t('work.acquire')}</a>
+          <p class="hover-hint">${t('work.hint')}</p>
         </div>
         <div class="stages" aria-hidden="true"><span>${t('stage.sketch')}</span><span>${t('stage.wash')}</span><span>${t('stage.color')}</span></div>
       </div>
@@ -157,6 +159,7 @@ initTableauActions(tableauCanvas);
 $('#lang').addEventListener('click', () => setLang(getLang() === 'fr' ? 'en' : 'fr'));
 onLang(() => {
   renderSteps(); renderEvents(); renderRoute(); setLinks(); splitWords(); seriesUI.refresh();
+  inkify(); annotateAll();
   ScrollTrigger.refresh();
   bindSteps();
 });
@@ -167,13 +170,23 @@ const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.de
 
 async function boot() {
   const numEl = $('#loader-num');
-  const drops = [...document.querySelectorAll('.loader .drop, #loader .drop')];
+  const path = $('#loader-path'); const brushEl = $('#loader-brush'); const svgEl = path.ownerSVGElement;
+  const len = path.getTotalLength();
+  path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+  const shown = { v: 0 };
+  const draw = () => {
+    path.style.strokeDashoffset = len * (1 - shown.v);
+    const pt = path.getPointAtLength(len * shown.v);
+    const k = svgEl.getBoundingClientRect().width / 300;
+    // la pointe du pinceau (coin bas-gauche de l'image) suit l'extrémité du trait
+    brushEl.style.transform = `translate(${pt.x * k - 5}px, ${pt.y * k - 113}px) rotate(${-8 + 16 * Math.sin(shown.v * 9)}deg)`;
+    numEl.textContent = Math.round(shown.v * 100);
+  };
+  draw();
   let done = 0; const total = 2 + heroes.length;
   const tick = () => {
     done++;
-    const v = Math.round((done / total) * 100);
-    numEl.textContent = v;
-    drops.forEach((d, i) => { if (v >= (i + 1) * 18) gsap.to(d, { attr: { r: 13 }, duration: 0.5, ease: 'back.out(2.2)' }); });
+    gsap.to(shown, { v: done / total, duration: 0.6, ease: 'power2.out', onUpdate: draw });
   };
   const started = performance.now();
 
@@ -183,6 +196,7 @@ async function boot() {
   try {
     const logo = await logoP;
     stage = new Stage($('#gl'), { logo, isMobile, reduced });
+    if (import.meta.env.DEV || location.search.includes('debug')) window.__stage = stage;
   } catch (err) {
     console.warn('WebGL indisponible, version simplifiée', err);
     document.documentElement.classList.add('no-gl');
@@ -239,8 +253,65 @@ function start() {
 }
 
 let trailTick = null;
+if (finePointer) document.body.classList.add('has-brush');
 if (finePointer && !reduced) trailTick = initTrail($('#trail'));
 else $('#trail').remove();
+if (finePointer) {
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || !stage) return;
+    stage.setPointer((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => stage?.setPointer(null));
+}
+
+// ---------- Titres qui se condensent comme de l'encre ----------
+const INK_SEL = '.chapter-head h2, .brush-title, .brush-sub';
+const inkSeen = new WeakSet();
+let inkSTs = [];
+function inkify() {
+  inkSTs.forEach((st) => st.kill()); inkSTs = [];
+  document.querySelectorAll(INK_SEL).forEach((el) => {
+    const text = el.textContent.trim();
+    if (!text) return;
+    el.setAttribute('aria-label', text);
+    el.classList.add('ink-title');
+    el.innerHTML = text.split(/(\s+)/).map((w) => (/^\s+$/.test(w) ? ' '
+      : `<span class="wd" aria-hidden="true">${[...w].map((c) => `<span class="ch">${esc(c)}</span>`).join('')}</span>`)).join('');
+    const chars = el.querySelectorAll('.ch');
+    if (reduced || inkSeen.has(el)) return;
+    gsap.set(chars, { opacity: 0, filter: 'blur(14px)', y: '0.35em', scale: 1.18 });
+    const reveal = () => {
+        if (inkSeen.has(el)) return;
+        inkSeen.add(el);
+        const disp = { s: 36 };
+        const map = document.getElementById('ink-disp');
+        el.style.filter = 'url(#ink)';
+        gsap.to(disp, { s: 0, duration: 1.4, ease: 'power2.out', onUpdate: () => map.setAttribute('scale', disp.s.toFixed(1)), onComplete: () => { el.style.filter = ''; } });
+        gsap.to(chars, { opacity: 1, filter: 'blur(0px)', y: 0, scale: 1, duration: 1.1, ease: 'power3.out', stagger: { each: 0.035, from: 'start' } });
+    };
+    // onLeave : si l'on arrive directement plus bas (lien, rechargement), le titre est quand même révélé
+    inkSTs.push(ScrollTrigger.create({ trigger: el, start: 'top 88%', end: 'bottom top', onEnter: reveal, onLeave: reveal, onEnterBack: reveal }));
+  });
+}
+
+// ---------- Annotations dessinées à la main ----------
+let notes = []; let noteSTs = [];
+function annotateAll() {
+  notes.forEach((a) => a.remove()); notes = [];
+  noteSTs.forEach((st) => st.kill()); noteSTs = [];
+  document.querySelectorAll('mark.rn').forEach((el) => {
+    const type = el.dataset.rn || 'underline';
+    const onBlue = !!el.closest('.galerie, .manifeste');
+    const a = annotate(el, {
+      type, multiline: true, iterations: 2, padding: type === 'circle' ? 6 : 3, strokeWidth: type === 'highlight' ? 1 : 2.2,
+      color: type === 'highlight' ? (onBlue ? 'rgba(229,127,37,.55)' : 'rgba(229,127,37,.35)') : '#E57F25',
+      animate: !reduced, animationDuration: 900,
+    });
+    notes.push(a);
+    let shown = false; const show = () => { if (!shown) { shown = true; a.show(); } };
+    noteSTs.push(ScrollTrigger.create({ trigger: el, start: 'top 80%', end: 'bottom top', onEnter: show, onLeave: show, onEnterBack: show }));
+  });
+}
 
 // ---------- Scroll : modes de la scène, plongée, œuvres, chapitres ----------
 let introST; let atelierST; let stepSTs = [];
@@ -292,6 +363,8 @@ function setupScroll() {
   });
   bindSteps();
   setMode();
+  inkify();
+  annotateAll();
 
   // en-tête : fond après l'ouverture, clair/sombre selon la section
   ScrollTrigger.create({ start: () => window.innerHeight * 0.9, end: 'max', onToggle: (s) => $('#top').classList.toggle('is-solid', s.isActive) });

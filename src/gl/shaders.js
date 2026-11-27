@@ -49,9 +49,9 @@ void main(){
   float bx = texture2D(uTex, vUv + vec2(uTexel.x * 3.0, 0.0)).r - t.r;
   vec3 n = normalize(vec3(-ax * 2.2 - bx * 1.4, -ay * 2.2, 1.0));
   vec3 L = normalize(vec3(-0.55, 0.65, 0.55));
-  float diff = 0.78 + 0.32 * dot(n, L);
+  float diff = 0.7 + 0.28 * dot(n, L);
   vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
-  float spec = pow(max(dot(n, H), 0.0), 40.0) * 0.35;
+  float spec = pow(max(dot(n, H), 0.0), 40.0) * 0.28;
   gl_FragColor = vec4(t.rgb * diff + spec, t.a);
   gl_FragColor = linearToOutputTexel(gl_FragColor);
 }
@@ -72,16 +72,25 @@ void main(){ float n = fbm(vUv * 6.0); float a = smoothstep(0.0, 1.0, uOpacity *
   gl_FragColor = linearToOutputTexel(gl_FragColor); }
 `;
 
-// Fond de l'atelier : nuit indigo avec une flaque de lumière derrière l'œuvre.
+// Fond de l'atelier : aquarelle indigo (pigment qui s'étale et s'accumule en auréoles) + flaque de lumière.
 export const SPOT_FRAG = /* glsl */ `
-uniform vec3 uColor; uniform vec2 uCenter; uniform vec2 uAspect; uniform float uPower;
+uniform vec3 uColor; uniform vec2 uCenter; uniform vec2 uAspect; uniform float uPower; uniform float uShift;
 varying vec2 vUv;
 ${NOISE}
 void main(){
+  vec2 uv = vUv * uAspect;
+  vec2 q = vec2(fbm(uv * 1.5 + uShift * 0.35), fbm(uv * 1.5 + vec2(5.2, 1.3) - uShift * 0.25));
+  float w = fbm(uv * 2.1 + q * 2.6 + uShift * 0.15);
+  float ring = smoothstep(0.47, 0.5, w) - smoothstep(0.5, 0.57, w);
+  vec3 deep = vec3(0.004, 0.006, 0.025);
+  vec3 ultra = vec3(0.012, 0.03, 0.2);
+  vec3 c = mix(deep, uColor, smoothstep(0.25, 0.65, w));
+  c = mix(c, ultra, smoothstep(0.56, 0.86, w) * 0.75);
+  c += ring * vec3(0.02, 0.03, 0.09);
   vec2 d = (vUv - uCenter) * uAspect;
   float spot = exp(-dot(d, d) * 2.6) * uPower;
-  float g = hash(floor(vUv * 900.0)) * 0.025;
-  vec3 c = uColor + vec3(0.11, 0.13, 0.28) * spot + g;
+  c += vec3(0.05, 0.06, 0.14) * spot;
+  c += (hash(floor(vUv * 900.0)) - 0.5) * 0.012;
   gl_FragColor = vec4(c, 1.0);
   gl_FragColor = linearToOutputTexel(gl_FragColor);
 }
@@ -91,7 +100,7 @@ void main(){
 export const ART_FRAG = /* glsl */ `
 uniform sampler2D uTex; uniform vec2 uTexel; uniform vec2 uAspectN;
 uniform float uP1; uniform float uP2; uniform float uP3; uniform float uAlpha; uniform float uSeed;
-uniform vec3 uToile; uniform vec3 uWash;
+uniform vec3 uToile; uniform vec3 uWash; uniform vec2 uMouse; uniform float uLens;
 varying vec2 vUv;
 ${NOISE}
 float lumAt(vec2 o){ return dot(texture2D(uTex, vUv + o * uTexel).rgb, vec3(0.299, 0.587, 0.114)); }
@@ -141,6 +150,15 @@ void main(){
   // 3. la couleur réelle, posée en touches plus serrées
   float m3 = strokes(vUv, uP3, 10.0, uSeed + 7.7);
   c = mix(c, art, m3);
+
+  // sous la souris, la peinture s'efface et laisse voir l'esquisse
+  if (uLens > 0.001) {
+    vec2 dm = (vUv - uMouse) * vec2(uAspectN.x, 1.0);
+    float rr = length(dm) + (fbm(vUv * 16.0 + uSeed) - 0.5) * 0.06;
+    float lens = smoothstep(0.2, 0.11, rr) * uLens;
+    vec3 sketch = mix(toile, charcoalCol, charcoal * 0.94);
+    c = mix(c, sketch, lens);
+  }
 
   gl_FragColor = vec4(c, uAlpha);
   gl_FragColor = linearToOutputTexel(gl_FragColor);
