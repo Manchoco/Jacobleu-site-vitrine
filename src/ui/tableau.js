@@ -1,6 +1,6 @@
 // « Votre visite est devenue un tableau » : chaque moment clé du parcours laisse une touche.
 import { FlatBrush, rng } from '../gl/paint.js';
-import { t } from '../i18n.js';
+import { t, getLang } from '../i18n.js';
 
 const strokes = [];
 const seen = new Set();
@@ -51,7 +51,7 @@ export function paintTableau(canvas, { animate = true } = {}) {
     ctx.fillText('Jacobleu Art Gallery', W * 0.95, H * 0.9);
     ctx.font = `600 ${Math.round(H * 0.022)}px Manrope, sans-serif`;
     const d = new Date();
-    ctx.fillText(`${t('visit.sign')} · ${d.toLocaleDateString()}`, W * 0.95, H * 0.95);
+    ctx.fillText(`${t('visit.sign')} · ${d.toLocaleDateString(getLang() === 'en' ? 'en-GB' : 'fr-FR')}`, W * 0.95, H * 0.95);
   };
 
   const STEPS = 90;
