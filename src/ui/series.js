@@ -109,7 +109,7 @@ export function initSeries(works, { onSeries, onOpen }) {
       const th = Math.round(640 * Math.min(1, w.h / w.w));
       const tw = Math.round(640 * Math.min(1, w.w / w.h));
       return `<li><button class="card" type="button" data-slug="${w.slug}" style="--d:${Math.min(i % 8, 7) * 60}ms">
-        <span class="card-img"><img src="/thumbs/${w.slug}.webp" alt="${esc(w.title)} — Jacobleu" width="${tw}" height="${th}" loading="lazy" decoding="async"/></span>
+        <span class="card-img"><img src="thumbs/${w.slug}.webp" alt="${esc(w.title)} — Jacobleu" width="${tw}" height="${th}" loading="lazy" decoding="async"/></span>
         <span class="card-cap"><strong>${esc(w.title)}</strong><span>${esc(w.dims)} · ${price(w)}</span></span>
       </button></li>`;
     }).join('');
@@ -130,7 +130,7 @@ export function initModal() {
   dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
   return (w) => {
     if (!w) return;
-    document.getElementById('modal-img').src = `/art/${w.slug}.webp`;
+    document.getElementById('modal-img').src = `art/${w.slug}.webp`;
     document.getElementById('modal-img').alt = `${w.title} — Jacobleu`;
     document.getElementById('modal-series').textContent = w.series + (w.year ? ` · ${w.year}` : '');
     document.getElementById('modal-title').textContent = w.title;

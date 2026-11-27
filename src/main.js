@@ -59,7 +59,7 @@ function renderSteps() {
   stepsEl.innerHTML = heroes.map((w, i) => `
     <article class="work-step" data-i="${i}" id="oeuvre-phare-${w.slug}">
       <div class="work-sticky">
-        <img class="work-fallback" src="/art/${w.slug}.webp" alt="${esc(w.title)} — Jacobleu" loading="lazy" />
+        <img class="work-fallback" src="art/${w.slug}.webp" alt="${esc(w.title)} — Jacobleu" loading="lazy" />
         <div class="scale">${scaleSvg(w)}<span>${esc(w.dims)} · ${t('work.scale')}</span></div>
         <div class="cartel">
           <p class="kicker">${esc(w.series)}${w.year ? ` · ${w.year}` : ''}</p>
@@ -178,7 +178,7 @@ async function boot() {
   const started = performance.now();
 
   const fontsP = (document.fonts?.ready || Promise.resolve()).then(tick);
-  const logoP = loadImg('/logo-mark.svg').then((i) => { tick(); return i; });
+  const logoP = loadImg('logo-mark.svg').then((i) => { tick(); return i; });
 
   try {
     const logo = await logoP;
@@ -191,7 +191,7 @@ async function boot() {
 
   const loader = new THREE.TextureLoader();
   const texP = heroes.map((w) => new Promise((res) => {
-    loader.load(`/art/${w.slug}.webp`, (tex) => {
+    loader.load(`art/${w.slug}.webp`, (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 4;
       tick();
