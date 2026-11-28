@@ -108,11 +108,12 @@ export function initSeries(works, { onSeries, onOpen }) {
     grid.innerHTML = list.map((w, i) => {
       const th = Math.round(640 * Math.min(1, w.h / w.w));
       const tw = Math.round(640 * Math.min(1, w.w / w.h));
-      return `<li><button class="card" type="button" data-slug="${w.slug}" style="--d:${Math.min(i % 8, 7) * 60}ms">
+      return `<li><button class="card" type="button" data-slug="${w.slug}" data-d="${Math.min(i % 8, 7) * 60}">
         <span class="card-img"><img src="thumbs/${w.slug}.webp" alt="${esc(w.title)} — Jacobleu" width="${tw}" height="${th}" loading="lazy" decoding="async"/></span>
         <span class="card-cap"><strong>${esc(w.title)}</strong><span>${esc(w.dims)} · ${price(w)}</span></span>
       </button></li>`;
     }).join('');
+    grid.querySelectorAll('.card').forEach((b) => b.style.setProperty('--d', `${b.dataset.d}ms`));
     grid.querySelectorAll('.card').forEach((c) => {
       io.observe(c);
       c.addEventListener('click', () => onOpen(works.find((w) => w.slug === c.dataset.slug)));

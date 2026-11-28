@@ -1,3 +1,12 @@
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource/instrument-serif/latin-ext-400.css';
+import '@fontsource/instrument-serif/latin-ext-400-italic.css';
+import '@fontsource/manrope/latin-400.css';
+import '@fontsource/manrope/latin-500.css';
+import '@fontsource/manrope/latin-600.css';
+import '@fontsource/manrope/latin-700.css';
+import '@fontsource/nanum-brush-script/latin-400.css';
 import './style.css';
 import * as THREE from 'three';
 import gsap from 'gsap';
@@ -12,6 +21,8 @@ import { initSeries, initModal } from './ui/series.js';
 import { recordStroke, paintTableau, initTableauActions } from './ui/tableau.js';
 import { initTrail } from './ui/trail.js';
 import { annotate } from 'rough-notation';
+// rough-notation injecte sinon une balise <style> que la CSP refuse : l'animation est déclarée dans style.css
+window.__rno_kf_s = true;
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -107,12 +118,13 @@ renderSteps();
 function renderEvents() {
   const l = getLang();
   $('#events').innerHTML = EVENTS.map((e) => `
-    <li class="event" style="--c:${e.color}">
+    <li class="event" data-c="${esc(e.color)}">
       <span class="ev-kind">${esc(e.kind[l])}</span>
       <h4>${esc(e.title[l])}</h4>
       <p>${esc(e.text[l])}</p>
       <p class="ev-when">${esc(e.when[l])}</p>
     </li>`).join('');
+  document.querySelectorAll('#events .event').forEach((li) => li.style.setProperty('--c', li.dataset.c));
 }
 renderEvents();
 
